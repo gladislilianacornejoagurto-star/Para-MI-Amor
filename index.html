@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Misión: 14 de Febrero 🎖️</title>
+    <style>
+        body {
+            background-color: #1a1a1a;
+            color: #ffffff;
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        #contenedor {
+            border: 4px solid #00ff00;
+            padding: 40px;
+            background: #262626;
+            box-shadow: 0 0 20px #00ff00;
+            border-radius: 15px;
+            z-index: 10;
+            max-width: 450px;
+            width: 90%;
+        }
+
+        h1 {
+            color: #00ff00;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 1.4rem;
+        }
+
+        .botones {
+            margin-top: 30px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            min-height: 200px; /* Espacio para que el botón SI crezca */
+        }
+
+        button {
+            padding: 15px 25px;
+            font-weight: bold;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: 5px;
+            border: none;
+            transition: transform 0.2s ease-out, opacity 0.3s;
+        }
+
+        #btn-si {
+            background-color: #00ff00;
+            color: #000;
+            box-shadow: 0 0 10px #00ff00;
+        }
+
+        #btn-no {
+            background-color: #ff0033;
+            color: white;
+            position: relative;
+        }
+
+        .oculto { display: none !important; }
+
+        #mensaje-victoria h1 {
+            color: #00ffff;
+            animation: parpadeo 0.5s infinite;
+            font-size: 2rem;
+        }
+
+        @keyframes parpadeo {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        /* Estilo de los corazones/pixeles flotantes */
+        .pixel-heart {
+            position: absolute;
+            color: #00ff00;
+            font-size: 20px;
+            user-select: none;
+            pointer-events: none;
+            animation: moveUp 4s linear infinite;
+        }
+
+        @keyframes moveUp {
+            0% { transform: translateY(110vh); opacity: 1; }
+            100% { transform: translateY(-10vh); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="contenedor">
+        <div id="pantalla-inicio">
+            <h1>MISIÓN: SAN VALENTÍN 🎖️</h1>
+            <p>¿Aceptas ser mi San Valentín y compañero de equipo hoy y siempre?</p>
+            <div class="botones">
+                <button id="btn-si" onclick="ganar()">ACEPTAR</button>
+                <button id="btn-no" onclick="procesarRechazo()">RECHAZAR</button>
+            </div>
+        </div>
+
+        <div id="mensaje-victoria" class="oculto">
+            <h1>¡MISIÓN COMPLETADA! 🏆</h1>
+            <p>Has desbloqueado a la mejor novia del mundo.</p>
+            <p style="font-size: 1.5rem; color: #ff0033;">❤️ TE AMO MUCHO ❤️</p>
+        </div>
+    </div>
+
+    <script>
+        let escalaSi = 1;
+        let escalaNo = 1;
+        let intentos = 0;
+
+        function procesarRechazo() {
+            intentos++;
+            const btnNo = document.getElementById('btn-no');
+            const btnSi = document.getElementById('btn-si');
+
+            // 1. El botón SÍ crece
+            escalaSi += 0.4;
+            btnSi.style.transform = `scale(${escalaSi})`;
+
+            // 2. El botón NO se encoge
+            escalaNo -= 0.2;
+            
+            if (escalaNo <= 0.2) {
+                // Si ya es muy pequeño, desaparece
+                btnNo.style.transform = `scale(0)`;
+                btnNo.style.opacity = '0';
+                setTimeout(() => {
+                    btnNo.classList.add('oculto');
+                }, 200);
+            } else {
+                // Se hace más pequeño y se mueve un poco para "escapar"
+                const x = (Math.random() * 40 - 20);
+                const y = (Math.random() * 40 - 20);
+                btnNo.style.transform = `scale(${escalaNo}) translate(${x}px, ${y}px)`;
+            }
+
+            // Cambiar el título para que sea más divertido
+            const frases = ["¿Seguro? 🤨", "Error de sistema...", "¡Misión crítica!", "Acceso denegado", "Dale al de verde..."];
+            document.querySelector('h1').innerText = frases[Math.min(intentos, frases.length - 1)];
+        }
+
+        function ganar() {
+            document.getElementById('pantalla-inicio').classList.add('oculto');
+            document.getElementById('mensaje-victoria').classList.remove('oculto');
+            
+            // Lluvia de pixeles al ganar
+            for(let i=0; i<40; i++) {
+                setTimeout(crearPixel, i * 50);
+            }
+        }
+
+        function crearPixel() {
+            const h = document.createElement('div');
+            h.className = 'pixel-heart';
+            h.innerHTML = '👾'; 
+            h.style.left = Math.random() * 100 + 'vw';
+            h.style.animationDuration = (Math.random() * 2 + 2) + 's';
+            document.body.appendChild(h);
+            
+            // Limpiar el elemento después de la animación
+            setTimeout(() => h.remove(), 4000);
+        }
+
+        // Generar algunos pixeles de fondo constantes
+        setInterval(crearPixel, 1000);
+    </script>
+</body>
+</html>
